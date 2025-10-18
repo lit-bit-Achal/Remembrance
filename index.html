@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>I Love You Simran</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- GSAP for refined animations -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+  :root{
+    --bg-1: #060712;
+    --bg-2: #0e1420;
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.025);
+    --accent-gold: linear-gradient(135deg, rgba(255,214,153,0.18), rgba(255,195,120,0.08));
+    --accent-subtle: rgba(255,214,153,0.12);
+    --tile-size: min(18vw, 170px);
+    --radius: 18px;
+    --max-width: 1100px;
+    --text-main: #eef6f6;
+    --muted: rgba(220,235,235,0.75);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(800px 500px at 10% 10%, rgba(255,214,153,0.015), transparent),
+                radial-gradient(700px 400px at 90% 90%, rgba(123,228,217,0.01), transparent),
+                linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:var(--text-main);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:36px;
+  }
+
+  .stage{
+    width:100%;
+    max-width:var(--max-width);
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+    align-items:center;
+  }
+
+  /* header thin text */
+  .heading{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    user-select:none;
+  }
+  .title{
+    font-family:'Playfair Display', serif;
+    font-size:28px;
+    font-weight:600;
+    letter-spacing:0.2px;
+    color:var(--text-main);
+  }
+  .subtitle{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* Tiles grid */
+  .grid{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    align-items:stretch;
+    justify-items:stretch;
+  }
+
+  @media (max-width:980px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:540px){ .grid{grid-template-columns:1fr} }
+
+  .tile{
+    height:var(--tile-size);
+    min-height:120px;
+    border-radius:var(--radius);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    backdrop-filter: blur(10px) saturate(110%);
+    -webkit-backdrop-filter: blur(10px) saturate(110%);
+    box-shadow: 0 10px 30px rgba(3,8,16,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition: transform 280ms cubic-bezier(.2,.9,.2,1), box-shadow 280ms;
+  }
+  .tile:focus{outline: 3px solid rgba(255,214,153,0.08)}
+  .tile:hover{ transform: translateY(-8px); box-shadow: 0 26px 60px rgba(3,8,16,0.75) }
+
+  .tile .char{
+    font-family:'Playfair Display', serif;
+    font-size:44px;
+    color:var(--text-main);
+    letter-spacing:0.6px;
+    margin-bottom:6px;
+  }
+  .tile .small{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* gold edge glow */
+  .tile::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.01));
+  }
+
+  /* subtle corner highlight */
+  .tile .corner{
+    position:absolute;
+    right:-40px;
+    top:-40px;
+    width:140px;
+    height:140px;
+    background: radial-gradient(circle at 30% 30%, rgba(255,214,153,0.08), transparent 30%),
+                radial-gradient(circle at 70% 70%, rgba(123,228,217,0.03), transparent 30%);
+    transform: rotate(22deg);
+    pointer-events:none;
+    opacity:0.9;
+  }
+
+  /* Modal panel */
+  .modal{
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%) scale(0.98);
+    min-width:320px;
+    width:min(880px,92vw);
+    border-radius:20px;
+    padding:28px 28px 22px 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+    box-shadow: 0 50px 110px rgba(3,8,16,0.85);
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    display:none;
+    z-index:30;
+    color:var(--text-main);
+    border: 1px solid rgba(255,214,153,0.05);
+    overflow:hidden;
+  }
+  .modal.open{ display:block }
+
+  .modal .head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .modal .h{
+    font-family:'Playfair Display', serif;
+    font-size:22px;
+    margin:0;
+    color:var(--text-main);
+  }
+  .btn-close{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.06);
+    color:var(--text-main);
+    padding:8px 12px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn-close:hover{ transform:translateY(-2px) }
+
+  .modal .body{
+    margin-top:16px;
+    font-size:16px;
+    line-height:1.7;
+    color:#e8f6f6;
+    max-height:58vh;
+    overflow:auto;
+    padding-right:6px;
+  }
+
+  .signature{
+    margin-top:18px;
+    text-align:right;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* fine separators and accent bar */
+  .accent-bar{
+    height:2px;
+    width:70px;
+    border-radius:2px;
+    background: linear-gradient(90deg, rgba(255,214,153,0.28), rgba(255,195,120,0.12));
+    margin-left:6px;
+  }
+
+  /* subtle floating watermark */
+  .watermark{
+    position:fixed;
+    bottom:28px;
+    left:28px;
+    font-size:12px;
+    color:rgba(220,235,235,0.06);
+    z-index:1;
+    user-select:none;
+  }
+
+  /* small nice focus ring for keyboard users */
+  .focus-ring:focus{ outline: 3px solid rgba(255,214,153,0.09); outline-offset:4px }
+
+  /* scroll style inside modal */
+  .modal .body::-webkit-scrollbar{ width:8px }
+  .modal .body::-webkit-scrollbar-thumb{ background: rgba(255,214,153,0.08); border-radius:8px }
+</style>
+</head>
+<body>
+
+<!-- subtle particle canvas -->
+<canvas id="canvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+<div class="stage" role="main" aria-labelledby="mainTitle">
+  <div class="heading" id="mainTitle" aria-hidden="false">
+    <div style="display:flex;flex-direction:column">
+      <div class="title">I Love You Simran</div>
+      <div class="subtitle" style="margin-top:6px">A quiet place of words for you</div>
+    </div>
+    <div class="accent-bar" aria-hidden="true"></div>
+  </div>
+
+  <div class="grid" role="list" aria-label="tiles">
+    <button class="tile focus-ring" data-key="I" aria-haspopup="dialog" role="listitem" aria-label="I tile">
+      <div class="corner" aria-hidden="true"></div>
+      <div class="char">I</div>
+      <div class="small">myself in love</div>
+    </button>
+
+    <button class="tile focus-ring" data-key="Love" aria-haspopup="dialog" role="listitem" aria-label="Love tile">
+      <div class="corner" aria-hidden="true"></div>
+      <div class="char">Love</div>
+      <div class="small">the feeling</div>
+    </button>
+
+    <button class="tile focus-ring" data-key="You" aria-haspopup="dialog" role="listitem" aria-label="You tile">
+      <div class="corner" aria-hidden="true"></div>
+      <div class="char">You</div>
+      <div class="small">the reason</div>
+    </button>
+
+    <button class="tile focus-ring" data-key="Simran" aria-haspopup="dialog" role="listitem" aria-label="Simran tile">
+      <div class="corner" aria-hidden="true"></div>
+      <div class="char">Simran</div>
+      <div class="small">my everything</div>
+    </button>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="head">
+    <h3 id="modalTitle" class="h"></h3>
+    <button class="btn-close focus-ring" id="closeBtn" aria-label="Close">Close ✕</button>
+  </div>
+  <div class="body" id="modalBody"></div>
+  <div class="signature" id="modalSig">With love, Achal</div>
+</div>
+
+<div class="watermark" aria-hidden="true">Made with care</div>
+
+<script>
+/* Content for tiles */
+const contents = {
+  "I": {
+    title: "I",
+    text: "When I say I, I mean every small, honest piece of myself. You have taught me how to be brave softly. With you I feel whole, steady, and true."
+  },
+  "Love": {
+    title: "Love",
+    text: "Love for me is patient attention and quiet loyalty. It is choosing to stay curious about you, laughing with you, and holding your hand when the world feels loud."
+  },
+  "You": {
+    title: "You",
+    text: "You are the calm light that rearranges my day. Your presence makes small things grand and hard things lighter. You are kind in ways you do not notice and beautiful beyond words."
+  },
+  "Simran": {
+    title: "Simran",
+    text: "Simran, your name is a home I return to in thought. It holds your laughter, your care, your little pauses. I made this so you can open it whenever you need to feel remembered."
+  }
+};
+
+/* Elements */
+const tiles = document.querySelectorAll('.tile');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const closeBtn = document.getElementById('closeBtn');
+const modalSig = document.getElementById('modalSig');
+
+/* GSAP intro for premium feel */
+gsap.defaults({ease: "power3.out"});
+gsap.from('body', {opacity:0, duration:0.9});
+gsap.from('.title', {y:12, opacity:0, duration:0.9, delay:0.05});
+gsap.from('.subtitle', {y:6, opacity:0, duration:0.9, delay:0.12});
+gsap.utils.toArray('.tile').forEach((el, i)=>{
+  gsap.from(el, {y:26, opacity:0, duration:0.9, delay:0.18 + i*0.08});
+});
+
+/* Floating subtle motion for tiles */
+gsap.to('.tile', {y:"+=6", repeat:-1, yoyo:true, duration:6, ease:"sine.inOut", stagger:0.12, opacity:1});
+
+/* Pointer tilt interaction - premium microinteraction */
+tiles.forEach(tile=>{
+  tile.addEventListener('pointermove', e=>{
+    const rect = tile.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = (py - 0.5) * -6; // rotateX
+    const ry = (px - 0.5) * 10; // rotateY
+    gsap.to(tile, {rotationX: rx, rotationY: ry, transformPerspective:800, scale:1.02, duration:0.35});
+  });
+  tile.addEventListener('pointerleave', ()=>{
+    gsap.to(tile, {rotationX:0, rotationY:0, scale:1, duration:0.45});
+  });
+});
+
+/* Open modal with luxe animation and backdrop glow */
+function openModal(key, sourceEl){
+  const d = contents[key];
+  if(!d) return;
+  modalTitle.textContent = d.title;
+  modalBody.textContent = d.text;
+  modal.setAttribute('aria-hidden','false');
+  modal.style.display = 'block';
+  // gentle backdrop pulse behind modal by adding a temporary inner glow
+  gsap.fromTo(modal, {opacity:0, scale:0.98, y:18}, {opacity:1, scale:1, y:0, duration:0.6});
+  // small spotlight on source tile
+  gsap.fromTo(sourceEl, {boxShadow:"0 8px 24px rgba(0,0,0,0.3)"}, {boxShadow:"0 40px 90px rgba(0,0,0,0.6)", duration:0.5, yoyo:true, repeat:1});
+  // focus for keyboard users
+  closeBtn.focus();
+}
+
+/* Close modal */
+function closeModal(){
+  modal.setAttribute('aria-hidden','true');
+  gsap.to(modal, {opacity:0, scale:0.98, y:16, duration:0.42, onComplete:()=>{ modal.style.display='none'; }});
+  document.activeElement?.blur();
+}
+
+/* Attach events */
+tiles.forEach(tile=>{
+  tile.addEventListener('click', ()=> openModal(tile.dataset.key, tile));
+  tile.addEventListener('keydown', e=>{
+    if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(tile.dataset.key, tile); }
+  });
+});
+
+closeBtn.addEventListener('click', closeModal);
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && modal.style.display === 'block') closeModal();
+});
+
+/* click outside to close */
+window.addEventListener('pointerdown', e=>{
+  if(modal.style.display === 'block' && !modal.contains(e.target) && ![...tiles].some(t => t.contains(e.target))){
+    closeModal();
+  }
+});
+
+/* toggle signature text for a subtle life */
+let toggleSig = false;
+setInterval(()=>{
+  if(modal.style.display === 'block'){
+    toggleSig = !toggleSig;
+    modalSig.textContent = toggleSig ? "Always yours, Achal" : "With love, Achal";
+  }
+}, 2600);
+
+/* Premium particle backdrop - soft, very subtle */
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W = innerWidth, H = innerHeight;
+function resizeCanvas(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const particles = [];
+function rand(a,b){ return Math.random()*(b-a)+a; }
+function initParticles(n = Math.round(Math.min(W/40, 140))){
+  particles.length = 0;
+  for(let i=0;i<n;i++){
+    particles.push({
+      x: rand(0,W),
+      y: rand(0,H),
+      r: rand(0.6,3.2),
+      vx: rand(-0.15,0.15),
+      vy: rand(-0.12,0.12),
+      hue: rand(180,320),
+      alpha: rand(0.04,0.22)
+    });
+  }
+}
+initParticles();
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // very soft vignette
+  const vg = ctx.createRadialGradient(W*0.5, H*0.4, Math.min(W,H)*0.08, W*0.5, H*0.4, Math.max(W,H)*0.9);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,W,H);
+
+  for(const p of particles){
+    p.x += p.vx;
+    p.y += p.vy;
+    if(p.x < -10) p.x = W + 10;
+    if(p.x > W + 10) p.x = -10;
+    if(p.y < -10) p.y = H + 10;
+    if(p.y > H + 10) p.y = -10;
+
+    const g = ctx.createRadialGradient(p.x,p.y,p.r*0.2,p.x,p.y,p.r*6);
+    g.addColorStop(0, `hsla(${p.hue},80%,70%,${p.alpha})`);
+    g.addColorStop(1, `hsla(${p.hue},60%,45%,0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r*6, 0, Math.PI*2);
+    ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Regenerate particles on resize */
+window.addEventListener('resize', ()=> initParticles());
+
+</script>
+</body>
+</html>
